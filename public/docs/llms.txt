@@ -1,0 +1,22 @@
+# Dota 2 Image Tracker
+
+> Item icons from the Dota 2 game files.
+
+- Docs: https://bymykel.github.io/dota-image-tracker/
+- Source: https://github.com/ByMykel/dota-image-tracker
+
+## images.json
+
+The URL of every image, by the `image_inventory` of the item in the game files, in lower case. Most are from Steam, the others are in this repo.
+
+https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json
+
+Items without an icon in the game files aren't in the list. The photos and logos of teams, players and casters (`talentcontent` and `teamfancontent`) are left out, they'd add more than 1 GB.
+
+## How it works
+
+1. The `image_inventory` of an item is the path of its icon in `pak01_dir.vpk`: `panorama/images/<image_inventory>_png.vtex_c`.
+2. `update-images.js` decodes the Source 2 textures and saves them as PNG in `static`, with the same folders. `pak01_dir.vpk` has a checksum of every file, saved in `data/image-crcs.json`, so it only downloads the archives with new or changed icons.
+3. A workflow runs it when dota-file-tracker finds a new version of the game. That one checks once a week, on Sunday morning, as dota-api is still in development.
+4. Three scripts look for the same images on Steam: by their SHA1 on the static CDN, by the item name on the Steam Market, or in public inventories. The ones they find are deleted from the repo.
+5. dota-api (https://bymykel.github.io/dota-api/llms.txt) has the data of every item, with these images.

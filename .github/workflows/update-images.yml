@@ -1,0 +1,57 @@
+name: Update Images
+
+on:
+  # Sent by dota-file-tracker when there is a new version of the game.
+  # It checks once a week, on Sunday morning
+  repository_dispatch:
+    types: [game-files-updated]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Extract every icon again, also when the game version is the same"
+        type: boolean
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-images:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Extract new and changed icons
+        run: node scripts/game/update-images.js "$STEAM_USERNAME" "$STEAM_PASSWORD" ${{ inputs.force && '--force' || '' }}
+        env:
+          STEAM_USERNAME: ${{ secrets.USERNAME }}
+          STEAM_PASSWORD: ${{ secrets.PASSWORD }}
+
+      - name: Find Steam URLs and update the status
+        run: |
+          node scripts/steam/hash-lookup.js
+          node scripts/extras/docs-status.js
+          echo "MANIFEST_ID=$(node -p 'require("./data/game-version.json").manifestId')" >> "$GITHUB_ENV"
+
+      - name: Commit changes
+        id: commit
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "manifest ${{ env.MANIFEST_ID }}"
+
+      # Commits made by a workflow don't start other workflows
+      - name: Deploy docs
+        if: steps.commit.outputs.changes_detected == 'true'
+        run: gh workflow run deploy-docs.yml
+        env:
+          GH_TOKEN: ${{ github.token }}

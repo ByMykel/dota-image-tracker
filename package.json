@@ -1,0 +1,15 @@
+{
+    "name": "dota-image-tracker",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "update-images": "node scripts/game/update-images.js",
+        "hash-lookup": "node scripts/steam/hash-lookup.js",
+        "market-items": "node scripts/steam/market-items.js",
+        "inventory": "node scripts/steam/inventory.js",
+        "docs": "node scripts/extras/docs-status.js"
+    },
+    "dependencies": {
+        "steam-user": "^5.3.0"
+    }
+}
