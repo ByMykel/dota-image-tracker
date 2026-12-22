@@ -49,6 +49,12 @@ jobs:
         with:
           commit_message: "manifest ${{ env.MANIFEST_ID }}"
 
+      - name: Update dota-api
+        if: steps.commit.outputs.changes_detected == 'true'
+        run: gh api repos/ByMykel/dota-api/dispatches -f event_type=game-images-updated
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+
       # Commits made by a workflow don't start other workflows
       - name: Deploy docs
         if: steps.commit.outputs.changes_detected == 'true'
