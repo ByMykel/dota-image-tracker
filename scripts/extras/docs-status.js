@@ -4,7 +4,7 @@ import { loadGameVersion } from "../../utils/gameVersion.js";
 import { REPO_URL, isSteamUrl, loadImages, localFile } from "../../utils/images.js";
 import { isStaticCdnUrl } from "../../utils/staticCdn.js";
 
-const STATUS_DATA = "public/docs/status-data.js";
+const STATUS_DATA = "docs/status-data.js";
 
 const getUrlType = url => {
     if (!isSteamUrl(url)) return "raw";
