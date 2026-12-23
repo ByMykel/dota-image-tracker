@@ -14,6 +14,7 @@ const getUrlType = url => {
 const categories = {};
 const waiting = {};
 for (const [image, url] of Object.entries(loadImages())) {
+    if (url === null) continue;
     const [root, folder, ...rest] = image.split("/");
     const category = rest.length ? `${root}/${folder}` : root;
     categories[category] ??= { economy: 0, static: 0, raw: 0 };

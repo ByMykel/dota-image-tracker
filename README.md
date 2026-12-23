@@ -45,7 +45,7 @@ Each key is the item's `image_inventory` value from the game files, in lower cas
 }
 ```
 
-It only has the items that are in [dota-api](https://bymykel.github.io/dota-api/). Photos and logos of teams, players and casters aren't included.
+It only has the items that are in [dota-api](https://bymykel.github.io/dota-api/). Photos and logos of teams, players and casters aren't included. The value is `null` for the few items that don't have an image on Steam either.
 
 ## URLs
 

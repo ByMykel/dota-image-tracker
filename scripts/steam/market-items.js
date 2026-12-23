@@ -7,6 +7,9 @@
  * Some items are only on the market with their quality in the name ("Genuine Entropic Shield").
  * All the qualities have the same icon, so any of them is fine.
  *
+ * Some items are on the market without an image, mostly tournament bundles. Those are saved as
+ * null in images.json, so the next runs skip them.
+ *
  * It's one request per name, so it's slow, but it saves every 25 items and on Ctrl+C. When it
  * stops, it prints the --start to continue from there. If Steam answers with 429 (too many
  * requests), it waits and tries again.
@@ -54,7 +57,7 @@ const loadItems = async () => {
     return new Map([...items].filter(([, item]) => item));
 };
 
-// Returns null when the market doesn't have the item
+// Returns null when the market doesn't have the item, and an empty string when it has no image
 const fetchIcon = async (name, attempt = 1) => {
     const params = new URLSearchParams({ q: "QueryDescription", qp: JSON.stringify([APP_ID, name]) });
     try {
@@ -65,7 +68,7 @@ const fetchIcon = async (name, attempt = 1) => {
         if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
         if (!body || !("data" in body)) throw new Error("Unexpected response");
-        return body.data?.icon_url ?? null;
+        return body.data ? (body.data.icon_url ?? "") : null;
     } catch (error) {
         if (attempt === ATTEMPTS) throw error;
         const wait = RETRY_DELAY * attempt;
@@ -80,19 +83,22 @@ const findIcon = async (name, hasQuality) => {
     for (const marketName of marketNames) {
         const icon = await fetchIcon(marketName);
         await delay(Number(options.delay));
-        if (icon) return icon;
+        if (icon !== null) return icon;
     }
     return null;
 };
 
 const images = loadImages();
 const items = await loadItems();
-const isPending = name => !isSteamUrl(images[items.get(name).key]);
+const isPending = name => {
+    const url = images[items.get(name).key];
+    return url !== null && !isSteamUrl(url);
+};
 const names = [...items.keys()].filter(isPending);
 let position = Number(options.start) - 1;
 let found = 0;
 
-// Items with a URL aren't in the list of the next run, so the position changes
+// Items that are done aren't in the list of the next run, so the position changes
 const stop = () => {
     saveImages(images);
     console.log(`Continue with --start ${names.slice(0, position).filter(isPending).length + 1}`);
@@ -113,8 +119,11 @@ try {
         if (icon) {
             images[key] = `${IMAGE_URL}/${icon}`;
             found++;
+        } else if (icon === "") {
+            images[key] ??= null;
         }
-        console.log(`${position + 1}/${names.length} ${icon ? "Found" : "Not found"}: ${name}`);
+        const result = icon ? "Found" : icon === "" ? "Has no image" : "Not on the market";
+        console.log(`${position + 1}/${names.length} ${result}: ${name}`);
         if ((position + 1) % SAVE_EVERY === 0) saveImages(images);
     }
 } catch (error) {

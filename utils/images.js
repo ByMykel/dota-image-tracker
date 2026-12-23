@@ -6,11 +6,13 @@ export const REPO_URL = "https://raw.githubusercontent.com/ByMykel/dota-image-tr
 
 export const localFile = key => `static/panorama/images/${key}.png`;
 export const repoUrl = key => `${REPO_URL}/${localFile(key)}`;
+export const isRepoUrl = url => Boolean(url) && url.startsWith(REPO_URL);
 export const isSteamUrl = url => Boolean(url) && !url.startsWith(REPO_URL);
 
 /** A few items ask for the icon of their style 1, and only the normal one exists. */
 export const withoutStyle = key => key.replace(/1$/, "");
 
+// An image is null when the item is on Steam without one, so there is nothing left to look for
 export const loadImages = () =>
     fs.existsSync(IMAGES_JSON) ? JSON.parse(fs.readFileSync(IMAGES_JSON, "utf8")) : {};
 
@@ -28,7 +30,7 @@ export const saveImages = images => {
 export const cleanupLocalImages = images => {
     const needed = new Set(
         Object.keys(images)
-            .filter(key => !isSteamUrl(images[key]))
+            .filter(key => isRepoUrl(images[key]))
             .map(key => path.normalize(localFile(key)))
     );
     const files = fs

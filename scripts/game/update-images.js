@@ -109,8 +109,8 @@ const update = async () => {
     for (const image of keys) {
         const texture = [image, withoutStyle(image)].map(textureFile).find(vpk.has);
         if (!texture) {
-            // The market can have icons that aren't in the game files
-            if (isSteamUrl(previous[image])) images[image] = previous[image];
+            // The market can have icons that aren't in the game files, or tell that there is none (null)
+            if (isSteamUrl(previous[image]) || previous[image] === null) images[image] = previous[image];
             else missing.push(image);
             continue;
         }

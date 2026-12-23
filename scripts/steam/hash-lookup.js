@@ -11,7 +11,7 @@ import fs from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import {
     cleanupLocalImages,
-    isSteamUrl,
+    isRepoUrl,
     loadImages,
     localFile,
     saveImages,
@@ -45,7 +45,7 @@ const findUrl = async key => {
 };
 
 const images = loadImages();
-const pending = Object.keys(images).filter(key => !isSteamUrl(images[key]));
+const pending = Object.keys(images).filter(key => isRepoUrl(images[key]));
 const total = pending.length;
 console.log(`${total} images without a Steam URL`);
 
