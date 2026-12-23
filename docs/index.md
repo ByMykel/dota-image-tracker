@@ -5,7 +5,7 @@ description: Item icons from the Dota 2 game files.
 
 ```stats
 Images: {{images}}
-On Steam: {{steam}}
+On Steam: {{coverage}}
 ```
 
 ## Get the file {#get-the-file}
