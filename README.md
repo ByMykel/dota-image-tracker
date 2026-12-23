@@ -16,21 +16,6 @@ A JSON file with the images of the Dota 2 items.
 https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json
 ```
 
-```js
-const res = await fetch("https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json");
-const images = await res.json();
-
-const url = images["econ/items/pudge/pudge_skeleton_hook_body"];
-```
-
-```python
-import requests
-
-images = requests.get("https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json").json()
-
-url = images["econ/items/pudge/pudge_skeleton_hook_body"]
-```
-
 The file is around 3 MB, so cache it instead of fetching it on every request.
 
 ## Keys
