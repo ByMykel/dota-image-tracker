@@ -5,8 +5,6 @@
     "scripts": {
         "update-images": "node scripts/game/update-images.js",
         "hash-lookup": "node scripts/steam/hash-lookup.js",
-        "market-items": "node scripts/steam/market-items.js",
-        "inventory": "node scripts/steam/inventory.js",
         "update-status": "node scripts/extras/docs-status.js",
         "docs": "npx --yes github:ByMykel/littledocs build docs"
     },

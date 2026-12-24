@@ -29,19 +29,13 @@ npm run update-images -- --game-dir "<steam library>/steamapps/common/dota 2 bet
 
 ## Finding the Steam URLs {#steam-urls}
 
-Three scripts replace the URLs of this repo with Steam ones:
-
-| Script | How it finds the URL |
-| --- | --- |
-| `hash-lookup.js` | Static CDN URLs have the SHA1 of the image, so it builds the URL from the local file and checks if it exists. It only works for the icons stored as PNG in the game. The compressed ones have to be encoded again, so their SHA1 is different. |
-| `market-items.js` | Asks the Steam Market for each marketable item by its name. |
-| `inventory.js` | Reads public Steam inventories, which also have the items that can't be sold. |
+Static CDN URLs have the SHA1 of the image. `hash-lookup.js` builds the URL from the local file, checks if it exists, and replaces the URL of this repo with it. It only works for the icons stored as PNG in the game. The compressed ones have to be encoded again, so their SHA1 is different.
 
 ```txt Static CDN URL
 https://cdn.steamstatic.com/apps/570/icons/{key}.{sha1}.png
 ```
 
-Once an image has a Steam URL, the local file is deleted. The repo only keeps the images without one.
+The other Steam URLs are added later. Once an image has one, the local file is deleted. The repo only keeps the images without one.
 
 ## Skipped images {#skipped}
 

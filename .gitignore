@@ -1,4 +1,5 @@
 node_modules/
 logs/
 temp/
+scripts/local/
 docs/dist/

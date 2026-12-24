@@ -3,7 +3,7 @@
  *
  * Those URLs have the SHA1 of the image, so they can be built from the local file and only
  * need a check. It works for the icons stored as PNG in the game. The compressed ones are
- * encoded again when they are extracted, so their SHA1 is different. market-items.js can find those.
+ * encoded again when they are extracted, so their SHA1 is different.
  *
  * Usage: node scripts/steam/hash-lookup.js
  */
