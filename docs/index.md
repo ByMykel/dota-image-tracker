@@ -3,11 +3,6 @@ title: Quick start
 description: Item icons from the Dota 2 game files.
 ---
 
-```stats
-Images: {{images}}
-On Steam: {{coverage}}
-```
-
 ## Get the file {#get-the-file}
 
 ```txt URL
@@ -26,7 +21,7 @@ Each key is the `image_inventory` of the item in the game files, in lower case.
 }
 ```
 
-Items without an icon in the game files aren't in the list. The [status page](status.html) has how many images are on Steam.
+Items without an icon in the game files aren't in the list.
 
 ## Working with LLMs {#llms}
 
