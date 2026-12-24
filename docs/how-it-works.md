@@ -11,21 +11,16 @@ Every item in `items_game.txt` has an `image_inventory`. The icon is in `pak01_d
 panorama/images/econ/announcer/announcer_axe_png.vtex_c
 ```
 
-## Decoding them {#decoding}
+## Saving them {#decoding}
 
-The icons are Source 2 textures. `update-images.js` decodes them and saves them as PNG.
+The icons are compiled, so they can't be opened as they are. [`steam-game-files`](https://bymykel.com/steam-game-files/images.html) downloads them from Steam and converts them to PNG.
 
 ## Updates {#updates}
 
-The icons are spread over more than 400 archives of the game, around 40 GB. `pak01_dir.vpk` has a checksum of every file, and the ones of the icons are saved in `data/image-crcs.json`. So each update only extracts the icons that are new or changed, and only downloads the archives that have them, one at a time.
+A workflow runs it when [dota-file-tracker](https://bymykel.com/dota-file-tracker/) finds a new version of the game. The game has a checksum of each icon, and the ones of the last version are in [`images-checksums.json`](https://github.com/ByMykel/dota-image-tracker/blob/main/static/images-checksums.json). So only the icons that are new or changed are downloaded.
 
-A workflow runs it when [dota-file-tracker](https://github.com/ByMykel/dota-file-tracker) finds a new version of the game. That one checks once a week, on Sunday morning, which is enough for now, as dota-api is still in development.
-
-It can also read an installed copy of the game:
-
-```sh Terminal
-npm run update-images -- --game-dir "<steam library>/steamapps/common/dota 2 beta/game/dota"
-```
+> [!NOTE]
+> dota-file-tracker looks for new versions once a week, on Sunday morning. That's enough for now, as dota-api is still in development, but it can change later.
 
 ## Finding the Steam URLs {#steam-urls}
 
@@ -35,7 +30,7 @@ Static CDN URLs have the SHA1 of the image. `hash-lookup.js` builds the URL from
 https://cdn.steamstatic.com/apps/570/icons/{key}.{sha1}.png
 ```
 
-The other Steam URLs are added later. Once an image has one, the local file is deleted. The repo only keeps the images without one.
+The other Steam URLs are added later. Once an image has one, its file is deleted, so the repo only keeps the images without one. It isn't downloaded again unless Valve changes it.
 
 ## Skipped images {#skipped}
 

@@ -3,12 +3,11 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "update-images": "node scripts/game/update-images.js",
-        "hash-lookup": "node scripts/steam/hash-lookup.js",
-        "update-status": "node scripts/extras/docs-status.js",
+        "download-images": "node download-images.js",
+        "hash-lookup": "node scripts/hash-lookup.js",
         "docs": "npx --yes github:ByMykel/littledocs build docs"
     },
     "dependencies": {
-        "steam-user": "^5.3.0"
+        "steam-game-files": "github:ByMykel/steam-game-files"
     }
 }

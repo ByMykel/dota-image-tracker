@@ -45,17 +45,16 @@ const PREFABS = new Set([
     "map_effect",
 ]);
 
+/** Gifts are tools, but they are treasures in dota-api. Gem packs are gifts too, and those are left out. */
+const isTreasure = item => item.tool?.type === "gift" && !JSON.stringify(item).includes('"gem_conversion_');
+
 /** Icons of the items that are in dota-api. */
-export const itemImages = itemsGame => {
+export const itemImages = ({ items_game }) => {
     const images = new Set();
-    // Every item is a block with two tabs, and its properties have three
-    for (const item of itemsGame.replaceAll("\r", "").split(/\n\t\t"[^"]+"\n\t\t\{/)) {
-        const property = name => item.match(new RegExp(`\\n\\t\\t\\t"${name}"\\s+"([^"]*)"`))?.[1];
-        const image = property("image_inventory")?.toLowerCase();
+    for (const item of Object.values(items_game.items)) {
+        const image = item.image_inventory?.toLowerCase();
         if (!image || EMPTY.has(image) || SKIPPED.some(folder => image.startsWith(folder))) continue;
-        // Gifts are tools, but they are treasures in dota-api. Gem packs are gifts too, and those are left out
-        const isGift = /\n\t\t\t\t"type"\s+"gift"/.test(item) && !item.includes(`"gem_conversion_`);
-        if (isGift || PREFABS.has(property("prefab"))) images.add(image);
+        if (PREFABS.has(item.prefab) || isTreasure(item)) images.add(image);
     }
     return [...images].sort();
 };
