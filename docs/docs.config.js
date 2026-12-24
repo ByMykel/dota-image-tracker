@@ -25,6 +25,6 @@ export default {
         { group: "Dota 2", name: "Image Tracker", url: "https://bymykel.com/dota-image-tracker/" },
         { name: "Browse items", url: "https://bymykel.com/dota-items/", external: true },
     ],
-    links: [{ label: "Privacy", url: "https://bymykel.com/privacy/", icon: "privacy-policy", sameTab: true }],
+    links: [{ label: "Privacy", url: "https://bymykel.com/privacy/", icon: "shield", sameTab: true }],
     footer: 'Not affiliated with Valve. Dota 2 is a trademark of Valve Corporation. All game content, including names, images and data, belongs to Valve or its respective owners. Source on <a href="https://github.com/ByMykel/dota-image-tracker">GitHub</a>.',
 };
