@@ -16,7 +16,7 @@ A JSON file with the images of the Dota 2 items.
 https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json
 ```
 
-The file is around 3 MB, so cache it instead of fetching it on every request.
+The file is around 5 MB, so cache it instead of fetching it on every request.
 
 ## Keys
 
@@ -30,11 +30,23 @@ Each key is the item's `image_inventory` value from the game files, in lower cas
 }
 ```
 
-It only has the items that are in [dota-api](https://bymykel.com/dota-api/). Photos and logos of teams, players and casters aren't included. The value is `null` for the few items that don't have an image on Steam either.
+It only has the items that are in [dota-api](https://bymykel.com/dota-api/). Photos and logos of teams, players and casters aren't included.
 
 ## URLs
 
-New images are hosted in this repo first, and their URL is replaced with the Steam one when it's available. The images are updated after each new version of the game, which [dota-file-tracker](https://github.com/ByMykel/dota-file-tracker) checks once a week, on Sunday morning. That's enough for now, as dota-api is still in development. [How it works](https://bymykel.com/dota-image-tracker/how-it-works.html) explains the process.
+New images are hosted in this repo first, and their URL is replaced with the Steam one when it's available. [How it works](https://bymykel.com/dota-image-tracker/how-it-works.html) explains the process.
+
+| Type | Host | What it is |
+| --- | --- | --- |
+| Economy CDN | `community.akamai.steamstatic.com` | Image used by the Steam Market. Preferred over the other two |
+| Static CDN | `cdn.steamstatic.com` | Steam icon URL, built from the hash of the game file |
+| Raw GitHub | `raw.githubusercontent.com` | Image hosted in this repo |
+
+The value is `null` for the few items that don't have an image on Steam either.
+
+Economy CDN images can be [resized](https://bymykel.com/dota-image-tracker/#resizing) by adding a size at the end of the URL, for example `/128x128`.
+
+The images are updated after each new version of the game, which [dota-file-tracker](https://github.com/ByMykel/dota-file-tracker) checks once a week, on Sunday morning. That's enough for now, as dota-api is still in development.
 
 For the rest of the item data (names, rarities, heroes), see [dota-api](https://bymykel.com/dota-api/), which already includes these images.
 

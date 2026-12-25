@@ -1,22 +1,53 @@
 # Dota 2 Image Tracker
 
-> Item icons from the Dota 2 game files.
+> A JSON file with the images of the Dota 2 items.
 
+- File: https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json
 - Docs: https://bymykel.com/dota-image-tracker/
 - Source: https://github.com/ByMykel/dota-image-tracker
 
-## images.json
+The file is around 5 MB, so cache it instead of fetching it on every request.
 
-The URL of every image, by the `image_inventory` of the item in the game files, in lower case. Most are from Steam, the others are in this repo.
+## Keys
 
-https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main/public/api/images.json
+The file is a flat object. Each key is the item's `image_inventory` value from the game files, in lower case. Each value is the image URL, or `null` for the few items that don't have an image on Steam either.
 
-Items without an icon in the game files aren't in the list. The photos and logos of teams, players and casters (`talentcontent` and `teamfancontent`) are left out, they'd add more than 1 GB.
+```json
+{
+    "econ/items/pudge/pudge_skeleton_hook_body": "https://...",
+    "econ/tools/welcome_chest": "https://...",
+    "econ/courier/baby_rosh/babyroshan": "https://..."
+}
+```
+
+It only has the items that are in dota-api, and not the ones without an icon in the game files. The photos and logos of teams, players and casters (`talentcontent` and `teamfancontent`) are left out, they'd add more than 1 GB.
+
+## URLs
+
+New images are hosted in this repo first, and their URL is replaced with the Steam one when it's available.
+
+- Economy CDN (`https://community.akamai.steamstatic.com/economy/image/...`): image used by the Steam Market. Preferred over the other two.
+- Static CDN (`https://cdn.steamstatic.com/apps/570/icons/...`): Steam icon URL, built from the hash of the game file.
+- Raw GitHub (`https://raw.githubusercontent.com/ByMykel/...`): image hosted in this repo.
+
+## Resizing
+
+Add `/{width}x{height}` at the end of an Economy CDN URL to resize the image. You can use any size, it keeps the proportions and never gets bigger than the original. With `f` you get the exact size, with padding around the image. Examples with a 256x170 image:
+
+- `/128x128`: 128x85
+- `/1024x1024`: 256x170
+- `/128fx128f`: 128x128
+
+This doesn't work with Static CDN or GitHub URLs.
 
 ## How it works
 
-1. The `image_inventory` of an item is the path of its icon in `pak01_dir.vpk`: `panorama/images/<image_inventory>_png.vtex_c`.
-2. `steam-game-files` (https://github.com/ByMykel/steam-game-files) downloads the icons from Steam and saves them as PNG in `static`, with the same folders. The checksum of each icon is in `static/images-checksums.json`, so it only downloads the ones that are new or changed. The version of the game is in `static/manifestId.txt`.
-3. A workflow runs it when dota-file-tracker finds a new version of the game. That one checks once a week, on Sunday morning, as dota-api is still in development.
-4. `hash-lookup.ts` looks for the same images on the static CDN of Steam, by their SHA1. The other Steam URLs are added later. Images with a Steam URL are deleted from the repo.
-5. dota-api (https://bymykel.com/dota-api/llms.txt) has the data of every item, with these images.
+1. dota-file-tracker (https://github.com/ByMykel/dota-file-tracker) checks Steam for new versions of the game and starts the workflow in this repo when the manifest ID changes. It runs once a week, on Sunday morning, as dota-api is still in development.
+2. `steam-game-files` (https://github.com/ByMykel/steam-game-files) downloads the images from Steam and saves them as PNG in `static`. The checksum of each image is in `static/images-checksums.json`, so it only downloads the ones that are new or changed. The version of the game is in `static/manifestId.txt`.
+3. New images are added to `images.json` with a GitHub URL. The key is the `image_inventory` of the item: `panorama/images/econ/announcer/announcer_axe_png.vtex_c` is `econ/announcer/announcer_axe`.
+4. `hash-lookup.ts` runs after that and replaces GitHub URLs with Static CDN ones: it builds `https://cdn.steamstatic.com/apps/570/icons/{key}.{sha1}.png` from the local file and checks if it exists. Economy CDN URLs are added later.
+5. Images with a Steam URL are deleted from the repo.
+
+## Item data
+
+For names, rarities, heroes and the rest of the item data, see dota-api, which already includes these images: https://bymykel.com/dota-api/llms.txt
