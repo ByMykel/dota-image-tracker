@@ -24,7 +24,7 @@ A workflow runs it when [dota-file-tracker](https://bymykel.com/dota-file-tracke
 
 ## Finding the Steam URLs {#steam-urls}
 
-Static CDN URLs have the SHA1 of the image. `hash-lookup.js` builds the URL from the local file, checks if it exists, and replaces the URL of this repo with it. It only works for the icons stored as PNG in the game. The compressed ones have to be encoded again, so their SHA1 is different.
+Static CDN URLs have the SHA1 of the image. `hash-lookup.ts` builds the URL from the local file, checks if it exists, and replaces the URL of this repo with it. It only works for the icons stored as PNG in the game. The compressed ones have to be encoded again, so their SHA1 is different.
 
 ```txt Static CDN URL
 https://cdn.steamstatic.com/apps/570/icons/{key}.{sha1}.png

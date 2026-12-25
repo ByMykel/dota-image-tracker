@@ -5,7 +5,7 @@
  * static/manifestId.txt and a checksum of each icon in static/images-checksums.json, so an icon is
  * only downloaded again when it changes, also if its file isn't here anymore.
  *
- * Usage: node download-images.js
+ * Usage: node download-images.ts
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -18,18 +18,19 @@ import {
     repoUrl,
     saveImages,
     withoutStyle,
-} from "./utils/images.js";
-import { itemImages } from "./utils/items.js";
-import { isImageOf, isStaticCdnUrl } from "./utils/staticCdn.js";
+    type Images,
+} from "./utils/images.ts";
+import { itemImages, type ItemsGame } from "./utils/items.ts";
+import { isImageOf, isStaticCdnUrl } from "./utils/staticCdn.ts";
 
 const OUTPUT = "static";
 const CHECKSUMS = `${OUTPUT}/images-checksums.json`;
 const TEMP_DIR = "temp";
 
-const gameFile = key => path.posix.relative(OUTPUT, localFile(key));
+const gameFile = (key: string) => path.posix.relative(OUTPUT, localFile(key));
 
 /** An icon without a URL has to be downloaded, also if it hasn't changed. */
-const forgetWithoutUrl = (keys, images) => {
+const forgetWithoutUrl = (keys: string[], images: Images) => {
     if (!fs.existsSync(CHECKSUMS)) return;
     const checksums = JSON.parse(fs.readFileSync(CHECKSUMS, "utf8"));
     for (const key of keys) {
@@ -39,7 +40,7 @@ const forgetWithoutUrl = (keys, images) => {
 };
 
 await downloadFiles({ game: "dota", files: ["scripts/items/items_game.txt"], output: TEMP_DIR });
-const itemsGame = JSON.parse(fs.readFileSync(`${TEMP_DIR}/items_game.json`, "utf8"));
+const itemsGame: ItemsGame = JSON.parse(fs.readFileSync(`${TEMP_DIR}/items_game.json`, "utf8"));
 const keys = itemImages(itemsGame);
 const previous = loadImages();
 forgetWithoutUrl(keys, previous);
@@ -54,11 +55,11 @@ const result = await downloadImages({
 if (result.updated) {
     const changed = new Set(result.changed);
     const missing = new Set(result.missing);
-    const images = {};
-    const notInGame = [];
+    const images: Images = {};
+    const notInGame: string[] = [];
 
     // The same image as before, or the one of this repo if it's new or changed
-    const getUrl = (key, source) => {
+    const getUrl = (key: string, source: string) => {
         const url = previous[key];
         if (!changed.has(gameFile(source))) return url;
         const isHosted = isSteamUrl(url) && !isStaticCdnUrl(url);

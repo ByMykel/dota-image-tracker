@@ -5,7 +5,7 @@
  * need a check. It works for the icons stored as PNG in the game. The compressed ones are
  * encoded again when they are extracted, so their SHA1 is different.
  *
- * Usage: node scripts/hash-lookup.js
+ * Usage: node scripts/hash-lookup.ts
  */
 import fs from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
@@ -16,14 +16,14 @@ import {
     localFile,
     saveImages,
     withoutStyle,
-} from "../utils/images.js";
-import { staticCdnUrl } from "../utils/staticCdn.js";
+} from "../utils/images.ts";
+import { staticCdnUrl } from "../utils/staticCdn.ts";
 
 const WORKERS = 20;
 const ATTEMPTS = 3;
 const SAVE_EVERY = 500;
 
-const exists = async (url, attempt = 1) => {
+const exists = async (url: string, attempt = 1): Promise<boolean> => {
     try {
         const { status } = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(10000) });
         if (status === 200 || status === 404) return status === 200;
@@ -35,7 +35,7 @@ const exists = async (url, attempt = 1) => {
     }
 };
 
-const findUrl = async key => {
+const findUrl = async (key: string) => {
     const png = fs.readFileSync(localFile(key));
     for (const name of new Set([key, withoutStyle(key)])) {
         const url = staticCdnUrl(name, png);
@@ -53,7 +53,7 @@ let found = 0;
 let failed = 0;
 const worker = async () => {
     while (pending.length) {
-        const key = pending.pop();
+        const key = pending.pop()!;
         try {
             const url = await findUrl(key);
             if (!url) continue;
@@ -61,7 +61,7 @@ const worker = async () => {
             if (++found % SAVE_EVERY === 0) saveImages(images);
         } catch (error) {
             failed++;
-            console.log(`${error.message} for ${key}`);
+            console.log(`${(error as Error).message} for ${key}`);
         }
     }
 };

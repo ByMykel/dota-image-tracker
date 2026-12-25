@@ -18,5 +18,5 @@ Items without an icon in the game files aren't in the list. The photos and logos
 1. The `image_inventory` of an item is the path of its icon in `pak01_dir.vpk`: `panorama/images/<image_inventory>_png.vtex_c`.
 2. `steam-game-files` (https://github.com/ByMykel/steam-game-files) downloads the icons from Steam and saves them as PNG in `static`, with the same folders. The checksum of each icon is in `static/images-checksums.json`, so it only downloads the ones that are new or changed. The version of the game is in `static/manifestId.txt`.
 3. A workflow runs it when dota-file-tracker finds a new version of the game. That one checks once a week, on Sunday morning, as dota-api is still in development.
-4. `hash-lookup.js` looks for the same images on the static CDN of Steam, by their SHA1. The other Steam URLs are added later. Images with a Steam URL are deleted from the repo.
+4. `hash-lookup.ts` looks for the same images on the static CDN of Steam, by their SHA1. The other Steam URLs are added later. Images with a Steam URL are deleted from the repo.
 5. dota-api (https://bymykel.com/dota-api/llms.txt) has the data of every item, with these images.

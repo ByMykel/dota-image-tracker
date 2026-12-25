@@ -2,21 +2,25 @@ import fs from "node:fs";
 import path from "node:path";
 
 const IMAGES_JSON = "public/api/images.json";
-export const REPO_URL = "https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main";
 
-export const localFile = key => `static/panorama/images/${key}.png`;
-export const repoUrl = key => `${REPO_URL}/${localFile(key)}`;
-export const isRepoUrl = url => Boolean(url) && url.startsWith(REPO_URL);
-export const isSteamUrl = url => Boolean(url) && !url.startsWith(REPO_URL);
+/** An image is null when the item is on Steam without one, so there is nothing left to look for. */
+export type ImageUrl = string | null | undefined;
+export type Images = Record<string, ImageUrl>;
+
+const REPO_URL = "https://raw.githubusercontent.com/ByMykel/dota-image-tracker/main";
+
+export const localFile = (key: string) => `static/panorama/images/${key}.png`;
+export const repoUrl = (key: string) => `${REPO_URL}/${localFile(key)}`;
+export const isRepoUrl = (url: ImageUrl): url is string => Boolean(url) && url!.startsWith(REPO_URL);
+export const isSteamUrl = (url: ImageUrl): url is string => Boolean(url) && !url!.startsWith(REPO_URL);
 
 /** A few items ask for the icon of their style 1, and only the normal one exists. */
-export const withoutStyle = key => key.replace(/1$/, "");
+export const withoutStyle = (key: string) => key.replace(/1$/, "");
 
-// An image is null when the item is on Steam without one, so there is nothing left to look for
-export const loadImages = () =>
+export const loadImages = (): Images =>
     fs.existsSync(IMAGES_JSON) ? JSON.parse(fs.readFileSync(IMAGES_JSON, "utf8")) : {};
 
-export const saveImages = images => {
+export const saveImages = (images: Images) => {
     const sorted = Object.fromEntries(
         Object.keys(images)
             .sort()
@@ -27,7 +31,7 @@ export const saveImages = images => {
 };
 
 /** Deletes the images that Steam already has and the ones that aren't in images.json anymore. */
-export const cleanupLocalImages = images => {
+export const cleanupLocalImages = (images: Images) => {
     const needed = new Set(
         Object.keys(images)
             .filter(key => isRepoUrl(images[key]))

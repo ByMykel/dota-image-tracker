@@ -31,14 +31,14 @@ jobs:
 
       - name: Download images
         run: |
-          node download-images.js
+          node download-images.ts
           echo "MANIFEST_ID=$(cat static/manifestId.txt)" >> "$GITHUB_ENV"
         env:
           STEAM_USERNAME: ${{ secrets.USERNAME }}
           STEAM_PASSWORD: ${{ secrets.PASSWORD }}
 
       - name: Find Steam URLs
-        run: node scripts/hash-lookup.js
+        run: node scripts/hash-lookup.ts
 
       - name: Commit changes
         id: commit

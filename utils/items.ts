@@ -1,3 +1,13 @@
+interface Item {
+    prefab?: string;
+    image_inventory?: string;
+    tool?: { type?: string };
+}
+
+export interface ItemsGame {
+    items_game: { items: Record<string, Item> };
+}
+
 // Photos and logos of teams and casters, more than 1 GB
 const SKIPPED = ["talentcontent/", "teamfancontent/"];
 
@@ -46,15 +56,15 @@ const PREFABS = new Set([
 ]);
 
 /** Gifts are tools, but they are treasures in dota-api. Gem packs are gifts too, and those are left out. */
-const isTreasure = item => item.tool?.type === "gift" && !JSON.stringify(item).includes('"gem_conversion_');
+const isTreasure = (item: Item) => item.tool?.type === "gift" && !JSON.stringify(item).includes('"gem_conversion_');
 
 /** Icons of the items that are in dota-api. */
-export const itemImages = ({ items_game }) => {
-    const images = new Set();
+export const itemImages = ({ items_game }: ItemsGame) => {
+    const images = new Set<string>();
     for (const item of Object.values(items_game.items)) {
         const image = item.image_inventory?.toLowerCase();
         if (!image || EMPTY.has(image) || SKIPPED.some(folder => image.startsWith(folder))) continue;
-        if (PREFABS.has(item.prefab) || isTreasure(item)) images.add(image);
+        if (PREFABS.has(item.prefab!) || isTreasure(item)) images.add(image);
     }
     return [...images].sort();
 };
