@@ -34,7 +34,9 @@ const forgetWithoutUrl = (keys: string[], images: Images) => {
     if (!fs.existsSync(CHECKSUMS)) return;
     const checksums = JSON.parse(fs.readFileSync(CHECKSUMS, "utf8"));
     for (const key of keys) {
-        if (images[key] === undefined) delete checksums.images[gameFile(key)];
+        const file = gameFile(key);
+        // It is null when the game doesn't have the icon, so there is nothing to download
+        if (images[key] === undefined && checksums.images[file] !== null) delete checksums.images[file];
     }
     fs.writeFileSync(CHECKSUMS, JSON.stringify(checksums, null, 4));
 };
