@@ -48,7 +48,7 @@ Economy CDN URLs are added later. New items can take a while to get a Steam URL,
 
 Once an image has a Steam URL, its file is deleted, so the repo only keeps the images without one. If Valve changes the image, an Economy CDN URL stays, and a Static CDN one is replaced, as it has the SHA1 of the old image.
 
-After that, the workflow commits the changes as `manifest <id>`.
+After that, the workflow commits the changes as `chore: update images (manifest <id>)`.
 
 ## Other repos {#other-repos}
 
